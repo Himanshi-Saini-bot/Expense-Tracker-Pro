@@ -10,7 +10,7 @@ st.set_page_config(page_title="Expense Tracker Pro", layout="centered")
 st.markdown("""
 <style>
 
-/* Centered layout */
+/* Layout */
 .block-container {
     max-width: 1000px;
     padding-top: 2rem;
@@ -28,22 +28,34 @@ st.markdown("""
 
 /* KPI Cards */
 .metric-card {
-    background: #ffffff;
     padding: 18px;
     border-radius: 12px;
     text-align: center;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.08);
-    border: 1px solid #e5e7eb;
+    color: white;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+/* Card Colors */
+.card-blue {
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+}
+
+.card-green {
+    background: linear-gradient(135deg, #10b981, #047857);
+}
+
+.card-red {
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
 }
 
 .metric-card h3 {
-    color: #6b7280;
     font-size: 14px;
+    opacity: 0.9;
 }
 
 .metric-card h2 {
-    color: #111827;
-    font-size: 24px;
+    font-size: 26px;
+    font-weight: bold;
 }
 
 /* Titles */
@@ -79,7 +91,7 @@ df['Month'] = df['Date'].dt.to_period('M')
 # -------------------- TITLE --------------------
 st.title("💰 Expense Tracker Dashboard")
 
-# -------------------- SIDEBAR FILTERS --------------------
+# -------------------- SIDEBAR --------------------
 st.sidebar.header("🔍 Filters")
 
 start_date = st.sidebar.date_input("Start Date", df['Date'].min())
@@ -137,27 +149,30 @@ max_val = filtered_df['Amount'].max()
 col1, col2, col3 = st.columns(3)
 
 col1.markdown(f"""
-<div class='metric-card'>
-    <h3>Total</h3>
+<div class='metric-card card-blue'>
+    <h3>Total Spending</h3>
     <h2>₹{total:,}</h2>
 </div>
 """, unsafe_allow_html=True)
 
 col2.markdown(f"""
-<div class='metric-card'>
-    <h3>Average</h3>
+<div class='metric-card card-green'>
+    <h3>Average Spending</h3>
     <h2>₹{avg:.2f}</h2>
 </div>
 """, unsafe_allow_html=True)
 
 col3.markdown(f"""
-<div class='metric-card'>
-    <h3>Max</h3>
+<div class='metric-card card-red'>
+    <h3>Max Expense</h3>
     <h2>₹{max_val}</h2>
 </div>
 """, unsafe_allow_html=True)
 
 st.write("")
+
+# -------------------- COLORS --------------------
+colors = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#14b8a6', '#f97316']
 
 # -------------------- CATEGORY CHART --------------------
 col4, col5 = st.columns(2)
@@ -167,13 +182,21 @@ category_data = filtered_df.groupby('Category')['Amount'].sum().sort_values()
 with col4:
     st.subheader("📊 Category")
     fig, ax = plt.subplots(figsize=(5,4))
-    category_data.plot(kind='barh', ax=ax, color='#2563eb')
+    category_data.plot(kind='barh', ax=ax, color=colors)
+    ax.grid(axis='x', linestyle='--', alpha=0.3)
     st.pyplot(fig)
 
 with col5:
     st.subheader("🥧 Distribution")
     fig2, ax2 = plt.subplots(figsize=(4,4))
-    category_data.plot(kind='pie', autopct='%1.1f%%', ax=ax2)
+    category_data.plot(
+        kind='pie',
+        autopct='%1.1f%%',
+        colors=colors,
+        startangle=90,
+        wedgeprops={'edgecolor': 'white'}
+    )
+    ax2.set_ylabel('')
     st.pyplot(fig2)
 
 # -------------------- MONTHLY TREND --------------------
@@ -182,7 +205,8 @@ st.subheader("📈 Monthly Trend")
 monthly_data = filtered_df.groupby('Month')['Amount'].sum()
 
 fig3, ax3 = plt.subplots(figsize=(6,3))
-monthly_data.plot(marker='o', ax=ax3)
+monthly_data.plot(marker='o', linewidth=2, color='#2563eb', ax=ax3)
+ax3.grid(True, linestyle='--', alpha=0.3)
 st.pyplot(fig3)
 
 # -------------------- INSIGHTS --------------------
